@@ -1,0 +1,52 @@
+version: "3.8"
+
+# ============================================================
+# Laboratório de Cibersegurança - Ambiente de Testes
+# ------------------------------------------------------------
+# Este ambiente sobe serviços de rede comuns (SSH, HTTP, FTP)
+# em containers isolados, exclusivamente para fins educacionais.
+# Use SOMENTE nesta rede local/lab. Não exponha para a internet.
+# ============================================================
+
+services:
+
+  lab-ssh:
+    image: linuxserver/openssh-server:latest
+    container_name: lab-ssh
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - PASSWORD_ACCESS=true
+      - USER_NAME=labuser
+      - USER_PASSWORD=labpassword
+    ports:
+      - "2222:2222"
+    networks:
+      - cyberlab-net
+
+  lab-web:
+    image: nginx:alpine
+    container_name: lab-web
+    ports:
+      - "8080:80"
+    volumes:
+      - ./web-content:/usr/share/nginx/html:ro
+    networks:
+      - cyberlab-net
+
+  lab-ftp:
+    image: fauria/vsftpd:latest
+    container_name: lab-ftp
+    environment:
+      - FTP_USER=labuser
+      - FTP_PASS=labpassword
+      - PASV_ADDRESS=127.0.0.1
+    ports:
+      - "21:21"
+      - "21100-21110:21100-21110"
+    networks:
+      - cyberlab-net
+
+networks:
+  cyberlab-net:
+    driver: bridge
